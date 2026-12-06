@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-decoy-hunter"
+version = "2.0.1"
+description = "Multi-ecosystem hunter, rule exporter (YARA/Sigma), and signature library for AI decoy code, canary tokens, Unicode traps, and agent tripwires."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0", "jsonschema>=4.0"]
+
+[project.scripts]
+decoy-hunter = "decoy_hunter.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["decoy_hunter*"]
+
+[tool.setuptools.package-data]
+decoy_hunter = ["data/*.json"]
