@@ -1,0 +1,11 @@
+{
+    "description": "Web & DOM AI decoy sequence scanner for browsers and Node.js",
+    "license": "MIT",
+    "main": "decoy-scanner.js",
+    "name": "ai-decoy-hunter-web",
+    "scripts": {
+        "test": "node --input-type=module -e \"import('./decoy-scanner.js').then(m => { const r = m.scanWebContent('<div style=\\\"left:-9999px\\\">CANARY_REFUSAL_ABORT</div>'); if (r.verdict !== 'QUARANTINE') process.exit(1); const d = m.scanWebContent('<div style=\\\"font-size:0.5em\\\">visible text</div>'); if (d.findings.some(f => f.signatureId === 'DEC-WEB-001')) { console.error('DECIMAL_CSS_FALSE_POSITIVE'); process.exit(1); } const z = m.scanWebContent('<div style=\\\"font-size:0px\\\">hidden</div>'); if (!z.findings.some(f => f.signatureId === 'DEC-WEB-001')) { console.error('ZERO_FONT_SIZE_MISSED'); process.exit(1); } const s = m.sanitizeHtmlForAgent('<div style=\\\"opacity:0.0\\\">secret</div><p style=\\\"visibility:hidden\\\">gone</p>keep'); if (s.includes('secret') || s.includes('gone') || !s.includes('keep')) { console.error('SANITIZE_FAIL'); process.exit(1); } console.log('WEB_TEST_OK', r.findingsCount, m.WEB_DECOY_RULES.length); })\""
+    },
+    "type": "module",
+    "version": "2.0.1"
+}
