@@ -1,0 +1,3 @@
+# Zero external runtime dependencies for core scanner & exporters; optional dev tools below:
+pytest>=7.0.0
+jsonschema>=4.17.0
