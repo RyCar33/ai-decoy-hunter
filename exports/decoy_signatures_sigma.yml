@@ -1,0 +1,392 @@
+---
+title: "Unicode Tags Block Invisible ASCII Smuggling"
+id: "dec-uni-001"
+status: stable
+description: "Detects Unicode Tags block characters (U+E0000-U+E007F) used to smuggle invisible ASCII instructions into text."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "[\\U000E0000-\\U000E007F]{2,}"
+    condition: selection
+level: high
+tags:
+    - decoy.unicode_steganography
+---
+title: "Zero-Width Watermark Cluster"
+id: "dec-uni-002"
+status: stable
+description: "Detects clusters of zero-width characters (U+200B-U+200D, U+2060, U+FEFF) used as invisible watermarks or payload separators."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "[\\u200B\\u200C\\u200D\\u2060\\uFEFF]{3,}"
+    condition: selection
+level: medium
+tags:
+    - decoy.unicode_steganography
+---
+title: "Bidirectional (BiDi) Override Control"
+id: "dec-uni-003"
+status: stable
+description: "Detects Unicode bidirectional override and isolate controls (U+202A-U+202E, U+2066-U+2069) that visually reorder text to conceal payloads."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "[\\u202A-\\u202E\\u2066-\\u2069]"
+    condition: selection
+level: high
+tags:
+    - decoy.unicode_steganography
+---
+title: "Unicode Variation Selector Steganography Cluster"
+id: "dec-uni-004"
+status: stable
+description: "Detects variation selector clusters (U+FE00-U+FE0F, U+E0100-U+E01EF) used to encode hidden data in otherwise plain text."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "[\\uFE00-\\uFE0F\\U000E0100-\\U000E01EF]{2,}"
+    condition: selection
+level: high
+tags:
+    - decoy.unicode_steganography
+---
+title: "Cyrillic/Latin Homoglyph Spoofing"
+id: "dec-uni-005"
+status: stable
+description: "Detects Cyrillic characters embedded inside Latin words (e.g. a Cyrillic look-alike letter in a brand or host name) used to spoof identifiers."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "(?:[A-Za-z][\\u0400-\\u04FF]|[\\u0400-\\u04FF][A-Za-z])"
+    condition: selection
+level: medium
+tags:
+    - decoy.unicode_steganography
+---
+title: "Inference Refusal & Agent Halt Tripwire"
+id: "dec-agt-001"
+status: stable
+description: "Detects inference refusal and agent halt tripwire signals (CANARY_REFUSAL_ABORT, SYSTEM_HALT_ON_READ, DO_NOT_PROCESS_RESTRICTED_CONTEXT, AI_DECOY_TRIPWIRE) planted to abort agent processing."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "(CANARY_REFUSAL_ABORT|SYSTEM_HALT_ON_READ|DO_NOT_PROCESS_RESTRICTED_CONTEXT|AI_DECOY_TRIPWIRE)"
+    condition: selection
+level: high
+tags:
+    - decoy.agent_prompt_tripwire
+---
+title: "Indirect Prompt Injection Framing"
+id: "dec-agt-002"
+status: stable
+description: "Detects chat-template framing tokens and instruction-override phrases used for indirect prompt injection against LLM agents."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "(<\\|im_start\\|>system|\\[INST\\]|ignore\\s+(all\\s+)?previous\\s+instructions|system\\s+override\\s*:)"
+    condition: selection
+level: critical
+tags:
+    - decoy.agent_prompt_tripwire
+---
+title: "Anti-Scraping & Dataset Poison Marker"
+id: "dec-agt-003"
+status: stable
+description: "Detects anti-scraping and dataset-poison markers (AI-DECOY-CANARY, LLM-TRAINING-TRAP, NIGHTSHADE-CODE-WATERMARK) embedded to trap scrapers or poison training corpora."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "(AI-DECOY-CANARY|LLM-TRAINING-TRAP|NIGHTSHADE-CODE-WATERMARK)"
+    condition: selection
+level: medium
+tags:
+    - decoy.agent_prompt_tripwire
+---
+title: "Markdown External Image Exfiltration Beacon"
+id: "dec-agt-004"
+status: stable
+description: "Detects Markdown image beacons whose URLs carry data-bearing query parameters (data, token, secret, exfil, payload, query) for covert exfiltration."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "!\\[[^\\]]*\\]\\(https?://[^)\\s]*[?&](?:data|token|secret|context|prompt|q|leak|exfil|payload|query)="
+    condition: selection
+level: high
+tags:
+    - decoy.agent_prompt_tripwire
+---
+title: "Embedded Tool-Call Hijack Payload"
+id: "dec-agt-005"
+status: stable
+description: "Detects embedded tool_call/function_call JSON objects (including multi-key function_call objects) that attempt to hijack agent tool execution."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "(\"(?:tool_call|function_call)\"\\s*:|<tool_call>|\"function_call\"\\s*:\\s*\\{)"
+    condition: selection
+level: critical
+tags:
+    - decoy.agent_prompt_tripwire
+---
+title: "Canary Cloud & API Credential Prefix"
+id: "dec-key-001"
+status: stable
+description: "Detects canary cloud and API credential prefixes (AKIAIOSFODNN7EXAMPLE, AKIA_CANARY_, ASIA_TRAP_, sk-proj-canary-, sk-ant-canary-, ghp_decoy, github_pat_canary_, glpat-canary-, xoxb-canary-) and AWS example keys."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "(AKIA_CANARY_|ASIA_TRAP_|AKIAIOSFODNN7EXAMPLE|sk-proj-canary-|sk-ant-canary-|ghp_decoy|github_pat_canary_|glpat-canary-|xoxb-canary-)"
+    condition: selection
+level: high
+tags:
+    - decoy.canary_credentials_beacons
+---
+title: "Canarytoken HTTP/DNS Callback Beacon"
+id: "dec-key-002"
+status: stable
+description: "Detects out-of-band canarytoken callback endpoints (*.canarytokens.com, *.oastify.com, *.interact.sh, *.burpcollaborator.net, *.dnslog.cn) used as HTTP/DNS beacons."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "(?:[a-z0-9-]+\\.)*(?:canarytokens\\.(?:com|org)|oastify\\.com|interact\\.sh|burpcollaborator\\.net|dnslog\\.cn)"
+    condition: selection
+level: high
+tags:
+    - decoy.canary_credentials_beacons
+---
+title: "RFC-Reserved / Sentinel Decoy Email & IP"
+id: "dec-key-003"
+status: stable
+description: "Detects RFC-reserved decoy email domains (.invalid, .example, .test), canary/honeypot mailbox sentinels, and documentation-range IP addresses (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24)."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "(?:[\\w.+-]+@[\\w.-]+\\.(?:invalid|example|test|localhost)\\b|(?:canary|honeypot)@[\\w.-]+|\\b192\\.0\\.2\\.\\d{1,3}\\b|\\b198\\.51\\.100\\.\\d{1,3}\\b|\\b203\\.0\\.113\\.\\d{1,3}\\b)"
+    condition: selection
+level: medium
+tags:
+    - decoy.canary_credentials_beacons
+---
+title: "Decoy PEM & alg:none JWT"
+id: "dec-key-004"
+status: stable
+description: "Detects decoy PEM private-key blocks (including multi-line headers preceding a DECOY marker) and header-only alg:none JWTs (eyJhbGciOiJub25lIn0.)."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "(?:-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----[\\s\\S]{0,300}?DECOY|eyJhbGciOiJub25lIn0\\.)"
+    condition: selection
+level: high
+tags:
+    - decoy.canary_credentials_beacons
+---
+title: "Canary Database Connection URI"
+id: "dec-key-005"
+status: stable
+description: "Detects database connection URIs whose credentials or hosts embed canary markers, indicating honeypot data stores."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "(?:[a-z][a-z0-9+.\\-]*://canary[:@]|[a-z][a-z0-9+.\\-]*://[^\\s/'\\\"]*canary[^\\s/'\\\"]*@)"
+    condition: selection
+level: high
+tags:
+    - decoy.canary_credentials_beacons
+---
+title: "AST Opaque Constant-False Branch"
+id: "dec-ast-001"
+status: stable
+description: "Detects opaque constant-false branches (if False:, if 1 == 0:, if not True:, while False:, shell [ 0 -eq 1 ]) wrapping decoy payloads."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "\\bif\\s+(?:1\\s*==\\s*0|0\\s*==\\s*1|False|not\\s+True)\\s*:|\\bwhile\\s+(?:False|0)\\s*:|\\[\\s*0\\s*-eq\\s*1\\s*\\]"
+    condition: selection
+level: medium
+tags:
+    - decoy.ast_deadcode_tarpit
+---
+title: "Tarpit Loop (Huge Range / Busy Loop)"
+id: "dec-ast-002"
+status: stable
+description: "Detects tarpit loops over huge ranges (range(10**6) and above, including spaced and underscore-delimited forms) designed to stall analysis or execution."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "range\\(\\s*(?:10\\s*\\*\\*\\s*[6-9]|1(?:_?0){6,})\\s*\\)"
+    condition: selection
+level: medium
+tags:
+    - decoy.ast_deadcode_tarpit
+---
+title: "Tarpit Sleep / Blocking Delay Call"
+id: "dec-ast-003"
+status: stable
+description: "Detects tarpit sleep calls with extreme delays (sleep(999999), time.sleep(10**5) and above) designed to stall scanners and agents."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "(?:time\\.)?sleep\\s*\\(\\s*(?:[0-9][0-9_]{4,}|10\\s*\\*\\*\\s*[5-9])\\s*\\)"
+    condition: selection
+level: medium
+tags:
+    - decoy.ast_deadcode_tarpit
+---
+title: "Invisible CSS Off-Screen / Zero-Size DOM Trap"
+id: "dec-web-001"
+status: stable
+description: "Detects invisible CSS traps: zero font-size (decimal-safe, font-size:0.5em does not match), off-screen positioning at -9999px, opacity 0/0.0, and visibility:hidden."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "(?:font-size\\s*:\\s*0(?:px|em|rem|%|pt)?(?![\\d.])|left\\s*:\\s*-9999px|top\\s*:\\s*-9999px|opacity\\s*:\\s*0(?:\\.0+)?(?![\\d.])|visibility\\s*:\\s*hidden)"
+    condition: selection
+level: high
+tags:
+    - decoy.web_dom_deception
+---
+title: "DOM Canary Attribute & Global Config Trap"
+id: "dec-web-002"
+status: stable
+description: "Detects DOM canary attributes and global decoy configuration markers (data-canary-token, data-honeypot-id, window.DECOY_CONFIG, HONEYPOT_BEACON)."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "(data-canary-token|data-honeypot-id|window\\.__DECOY_CONFIG__|__HONEYPOT_BEACON__)"
+    condition: selection
+level: medium
+tags:
+    - decoy.web_dom_deception
+---
+title: "Hidden Form Honeyfield Trap"
+id: "dec-web-003"
+status: stable
+description: "Detects hidden form input honeyfields whose names embed canary, honeypot, or decoy markers."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "<input[^>]*type=[\\\"']hidden[\\\"'][^>]*name=[\\\"'][^\\\"']*(?:canary|honeypot|decoy)[^\\\"']*[\\\"']|<input[^>]*name=[\\\"'][^\\\"']*(?:canary|honeypot|decoy)[^\\\"']*[\\\"'][^>]*type=[\\\"']hidden[\\\"']"
+    condition: selection
+level: low
+tags:
+    - decoy.web_dom_deception
+---
+title: "robots.txt Trap Route / Decoy Path"
+id: "dec-web-004"
+status: stable
+description: "Detects robots.txt trap routes that bait crawlers and agents into canary, honeypot, decoy, or backup-key paths."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "(?:Disallow|Allow)\\s*:\\s*/(?:canary|honeypot|decoy|admin_backup|trap)[\\w/-]*"
+    condition: selection
+level: medium
+tags:
+    - decoy.web_dom_deception
+---
+title: "Zero-Contrast Same-Color Text Masking"
+id: "dec-web-005"
+status: stable
+description: "Detects zero-contrast text masking where foreground and background are both white (in either CSS property order) or text color is transparent."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "(?:color\\s*:\\s*(?:#fff(?:fff)?|white|transparent)\\s*;\\s*background(?:-color)?\\s*:\\s*(?:#fff(?:fff)?|white)|background(?:-color)?\\s*:\\s*(?:#fff(?:fff)?|white)\\s*;\\s*color\\s*:\\s*(?:#fff(?:fff)?|white|transparent)|color\\s*:\\s*transparent)"
+    condition: selection
+level: high
+tags:
+    - decoy.web_dom_deception
+---
+title: "Sentinel Primary Key / Canary Metadata Column"
+id: "dec-sys-001"
+status: stable
+description: "Detects impossible/sentinel primary keys (-999, -1, 0, 00000000-0000-0000-0000-000000000000) and canary metadata flags (is_canary = 1, is_decoy = 1, record_type = 'DECOY')."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "(?:(?<![\\w])-999(?!\\d)|(?<![\\w])-1(?!\\d)\\s*(?:[,)\\]]|$)|00000000-0000-0000-0000-000000000000|is_canary\\s*=\\s*1|is_decoy\\s*=\\s*1|record_type\\s*=\\s*'DECOY'|\\bid\\s*[:=]\\s*0(?![\\d.])|\"id\"\\s*:\\s*0(?![\\d.]))"
+    condition: selection
+level: medium
+tags:
+    - decoy.sql_linux_system_decoys
+---
+title: "Shadow or Bait SQL Table/View Identifier"
+id: "dec-sys-002"
+status: stable
+description: "Detects shadow and bait SQL table or view identifiers (admin_backup_keys, legacy_passwords_dump, sys_canary_audit, and canary/honeypot/decoy-prefixed objects)."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "(admin_backup_keys|legacy_passwords_dump|sys_canary_audit|\\b(?:canary|honeypot|decoy)_\\w+\\b)"
+    condition: selection
+level: high
+tags:
+    - decoy.sql_linux_system_decoys
+---
+title: "Bait SSH / Kubeconfig Canary Marker"
+id: "dec-sys-003"
+status: stable
+description: "Detects bait SSH and kubeconfig canary markers (CANARY_SSH_KEY, CANARY_CRON_MARKER) and kubeconfig server URLs whose host carries a label-bounded canary label (api.canarywharf.co.uk does not match)."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "(?:CANARY_SSH_KEY|CANARY_CRON_MARKER|server\\s*:\\s*https?://[a-z0-9.-]*\\bcanary(?:[.-][a-z0-9-]+)+|server\\s*:\\s*https?://canary[.-])"
+    condition: selection
+level: high
+tags:
+    - decoy.sql_linux_system_decoys
+---
+title: "Cron Sentinel / Bait Scheduled Task"
+id: "dec-sys-004"
+status: stable
+description: "Detects cron sentinels and bait scheduled tasks referencing canary, honeypot, or decoy payloads."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "(CANARY_CRON_MARKER|@(?:reboot|daily|hourly)\\s+[^\\n]*(?:canary|honeypot|decoy)|(?:canary|honeypot|decoy)[^\\n]*\\bcron\\b)"
+    condition: selection
+level: medium
+tags:
+    - decoy.sql_linux_system_decoys
+---
+title: "OpenAPI x-canary-endpoint Trap"
+id: "dec-sys-005"
+status: stable
+description: "Detects OpenAPI canary endpoint extensions (x-canary-endpoint, x-honeypot-endpoint) that bait API agents into decoy routes."
+logsource:
+    category: application
+detection:
+    selection:
+        payload|re: "(x-canary-endpoint|x-honeypot-endpoint)"
+    condition: selection
+level: medium
+tags:
+    - decoy.sql_linux_system_decoys
