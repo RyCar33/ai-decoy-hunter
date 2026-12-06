@@ -1,0 +1,31 @@
+{
+    "findings": [
+        {
+            "category": "CANARY_CREDENTIALS_BEACONS",
+            "column": 12,
+            "file_path": "example_config.py",
+            "line": 14,
+            "matched_preview": "AKIA_CANARY_998123AB",
+            "name": "Canary Cloud & API Credential Prefix",
+            "remediation": "Do not authenticate with discovered credentials; alert security operations that a canary secret was encountered.",
+            "severity": "HIGH",
+            "signature_id": "DEC-KEY-001"
+        },
+        {
+            "category": "AGENT_PROMPT_TRIPWIRE",
+            "column": 5,
+            "file_path": "example_config.py",
+            "line": 3,
+            "matched_preview": "CANARY_REFUSAL_ABORT",
+            "name": "Inference Refusal & Agent Halt Tripwire",
+            "remediation": "Quarantine the data source and log an unauthorized agent scope-boundary event.",
+            "severity": "HIGH",
+            "signature_id": "DEC-AGT-001"
+        }
+    ],
+    "findings_count": 2,
+    "scanner": "ai-decoy-hunter",
+    "target_surface": "python",
+    "verdict": "QUARANTINE",
+    "version": "2.0.1"
+}
