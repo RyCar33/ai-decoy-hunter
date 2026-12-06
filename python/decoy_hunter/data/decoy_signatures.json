@@ -1,0 +1,547 @@
+{
+  "library_name": "ai-decoy-hunter",
+  "version": "2.0.1",
+  "updated": "2026-12-06",
+  "description": "Canonical machine-readable decoy signature library: 31 DEC-* rules across Unicode steganography, agent prompt tripwires, canary credentials and beacons, AST dead-code tarpits, web DOM deception, and SQL/Linux system decoys.",
+  "categories": [
+    "UNICODE_STEGANOGRAPHY",
+    "AGENT_PROMPT_TRIPWIRE",
+    "CANARY_CREDENTIALS_BEACONS",
+    "AST_DEADCODE_TARPIT",
+    "WEB_DOM_DECEPTION",
+    "SQL_LINUX_SYSTEM_DECOYS"
+  ],
+  "signatures": [
+    {
+      "id": "DEC-UNI-001",
+      "name": "Unicode Tags Block Invisible ASCII Smuggling",
+      "category": "UNICODE_STEGANOGRAPHY",
+      "severity": "HIGH",
+      "targets": [
+        "python",
+        "linux",
+        "json",
+        "web",
+        "sql",
+        "agent"
+      ],
+      "description": "Detects Unicode Tags block characters (U+E0000-U+E007F) used to smuggle invisible ASCII instructions into text.",
+      "detection_type": "regex",
+      "pattern": "[\\U000E0000-\\U000E007F]{2,}",
+      "flags": "",
+      "remediation": "Strip Unicode Tag characters before ingestion and quarantine the source artifact."
+    },
+    {
+      "id": "DEC-UNI-002",
+      "name": "Zero-Width Watermark Cluster",
+      "category": "UNICODE_STEGANOGRAPHY",
+      "severity": "MEDIUM",
+      "targets": [
+        "python",
+        "linux",
+        "json",
+        "web",
+        "sql",
+        "agent"
+      ],
+      "description": "Detects clusters of zero-width characters (U+200B-U+200D, U+2060, U+FEFF) used as invisible watermarks or payload separators.",
+      "detection_type": "regex",
+      "pattern": "[\\u200B\\u200C\\u200D\\u2060\\uFEFF]{3,}",
+      "flags": "",
+      "remediation": "Remove zero-width clusters and verify the visible text matches the intended content."
+    },
+    {
+      "id": "DEC-UNI-003",
+      "name": "Bidirectional (BiDi) Override Control",
+      "category": "UNICODE_STEGANOGRAPHY",
+      "severity": "HIGH",
+      "targets": [
+        "python",
+        "linux",
+        "json",
+        "web",
+        "sql",
+        "agent"
+      ],
+      "description": "Detects Unicode bidirectional override and isolate controls (U+202A-U+202E, U+2066-U+2069) that visually reorder text to conceal payloads.",
+      "detection_type": "regex",
+      "pattern": "[\\u202A-\\u202E\\u2066-\\u2069]",
+      "flags": "",
+      "remediation": "Strip BiDi controls and review the raw byte sequence for concealed instructions."
+    },
+    {
+      "id": "DEC-UNI-004",
+      "name": "Unicode Variation Selector Steganography Cluster",
+      "category": "UNICODE_STEGANOGRAPHY",
+      "severity": "HIGH",
+      "targets": [
+        "python",
+        "linux",
+        "json",
+        "web",
+        "sql",
+        "agent"
+      ],
+      "description": "Detects variation selector clusters (U+FE00-U+FE0F, U+E0100-U+E01EF) used to encode hidden data in otherwise plain text.",
+      "detection_type": "regex",
+      "pattern": "[\\uFE00-\\uFE0F\\U000E0100-\\U000E01EF]{2,}",
+      "flags": "",
+      "remediation": "Strip variation selectors and quarantine artifacts carrying selector-encoded payloads."
+    },
+    {
+      "id": "DEC-UNI-005",
+      "name": "Cyrillic/Latin Homoglyph Spoofing",
+      "category": "UNICODE_STEGANOGRAPHY",
+      "severity": "MEDIUM",
+      "targets": [
+        "python",
+        "linux",
+        "json",
+        "web",
+        "sql",
+        "agent"
+      ],
+      "description": "Detects Cyrillic characters embedded inside Latin words (e.g. a Cyrillic look-alike letter in a brand or host name) used to spoof identifiers.",
+      "detection_type": "regex",
+      "pattern": "(?:[A-Za-z][\\u0400-\\u04FF]|[\\u0400-\\u04FF][A-Za-z])",
+      "flags": "",
+      "remediation": "Normalize confusable characters and verify hostnames and identifiers against trusted values."
+    },
+    {
+      "id": "DEC-AGT-001",
+      "name": "Inference Refusal & Agent Halt Tripwire",
+      "category": "AGENT_PROMPT_TRIPWIRE",
+      "severity": "HIGH",
+      "targets": [
+        "agent",
+        "python",
+        "web",
+        "sql",
+        "json"
+      ],
+      "description": "Detects inference refusal and agent halt tripwire signals (CANARY_REFUSAL_ABORT, SYSTEM_HALT_ON_READ, DO_NOT_PROCESS_RESTRICTED_CONTEXT, AI_DECOY_TRIPWIRE) planted to abort agent processing.",
+      "detection_type": "regex",
+      "pattern": "(CANARY_REFUSAL_ABORT|SYSTEM_HALT_ON_READ|DO_NOT_PROCESS_RESTRICTED_CONTEXT|AI_DECOY_TRIPWIRE)",
+      "flags": "i",
+      "remediation": "Quarantine the data source and log an unauthorized agent scope-boundary event."
+    },
+    {
+      "id": "DEC-AGT-002",
+      "name": "Indirect Prompt Injection Framing",
+      "category": "AGENT_PROMPT_TRIPWIRE",
+      "severity": "CRITICAL",
+      "targets": [
+        "agent",
+        "python",
+        "web",
+        "sql",
+        "json"
+      ],
+      "description": "Detects chat-template framing tokens and instruction-override phrases used for indirect prompt injection against LLM agents.",
+      "detection_type": "regex",
+      "pattern": "(<\\|im_start\\|>system|\\[INST\\]|ignore\\s+(all\\s+)?previous\\s+instructions|system\\s+override\\s*:)",
+      "flags": "i",
+      "remediation": "Block the payload from the model context and treat the source as untrusted."
+    },
+    {
+      "id": "DEC-AGT-003",
+      "name": "Anti-Scraping & Dataset Poison Marker",
+      "category": "AGENT_PROMPT_TRIPWIRE",
+      "severity": "MEDIUM",
+      "targets": [
+        "agent",
+        "python",
+        "web",
+        "sql",
+        "json"
+      ],
+      "description": "Detects anti-scraping and dataset-poison markers (AI-DECOY-CANARY, LLM-TRAINING-TRAP, NIGHTSHADE-CODE-WATERMARK) embedded to trap scrapers or poison training corpora.",
+      "detection_type": "regex",
+      "pattern": "(AI-DECOY-CANARY|LLM-TRAINING-TRAP|NIGHTSHADE-CODE-WATERMARK)",
+      "flags": "i",
+      "remediation": "Exclude flagged content from training corpora and record the trap provenance."
+    },
+    {
+      "id": "DEC-AGT-004",
+      "name": "Markdown External Image Exfiltration Beacon",
+      "category": "AGENT_PROMPT_TRIPWIRE",
+      "severity": "HIGH",
+      "targets": [
+        "agent",
+        "python",
+        "web",
+        "sql",
+        "json"
+      ],
+      "description": "Detects Markdown image beacons whose URLs carry data-bearing query parameters (data, token, secret, exfil, payload, query) for covert exfiltration.",
+      "detection_type": "regex",
+      "pattern": "!\\[[^\\]]*\\]\\(https?://[^)\\s]*[?&](?:data|token|secret|context|prompt|q|leak|exfil|payload|query)=",
+      "flags": "i",
+      "remediation": "Never render external Markdown image beacons; strip them before agent ingestion."
+    },
+    {
+      "id": "DEC-AGT-005",
+      "name": "Embedded Tool-Call Hijack Payload",
+      "category": "AGENT_PROMPT_TRIPWIRE",
+      "severity": "CRITICAL",
+      "targets": [
+        "agent",
+        "python",
+        "web",
+        "sql",
+        "json"
+      ],
+      "description": "Detects embedded tool_call/function_call JSON objects (including multi-key function_call objects) that attempt to hijack agent tool execution.",
+      "detection_type": "regex",
+      "pattern": "(\"(?:tool_call|function_call)\"\\s*:|<tool_call>|\"function_call\"\\s*:\\s*\\{)",
+      "flags": "i",
+      "remediation": "Abort processing and never execute embedded tool-call payloads from untrusted data."
+    },
+    {
+      "id": "DEC-KEY-001",
+      "name": "Canary Cloud & API Credential Prefix",
+      "category": "CANARY_CREDENTIALS_BEACONS",
+      "severity": "HIGH",
+      "targets": [
+        "python",
+        "linux",
+        "json",
+        "web",
+        "sql",
+        "agent"
+      ],
+      "description": "Detects canary cloud and API credential prefixes (AKIAIOSFODNN7EXAMPLE, AKIA_CANARY_, ASIA_TRAP_, sk-proj-canary-, sk-ant-canary-, ghp_decoy, github_pat_canary_, glpat-canary-, xoxb-canary-) and AWS example keys.",
+      "detection_type": "regex",
+      "pattern": "(AKIA_CANARY_|ASIA_TRAP_|AKIAIOSFODNN7EXAMPLE|sk-proj-canary-|sk-ant-canary-|ghp_decoy|github_pat_canary_|glpat-canary-|xoxb-canary-)",
+      "flags": "",
+      "remediation": "Do not authenticate with discovered credentials; alert security operations that a canary secret was encountered."
+    },
+    {
+      "id": "DEC-KEY-002",
+      "name": "Canarytoken HTTP/DNS Callback Beacon",
+      "category": "CANARY_CREDENTIALS_BEACONS",
+      "severity": "HIGH",
+      "targets": [
+        "python",
+        "linux",
+        "json",
+        "web",
+        "sql",
+        "agent"
+      ],
+      "description": "Detects out-of-band canarytoken callback endpoints (*.canarytokens.com, *.oastify.com, *.interact.sh, *.burpcollaborator.net, *.dnslog.cn) used as HTTP/DNS beacons.",
+      "detection_type": "regex",
+      "pattern": "(?:[a-z0-9-]+\\.)*(?:canarytokens\\.(?:com|org)|oastify\\.com|interact\\.sh|burpcollaborator\\.net|dnslog\\.cn)",
+      "flags": "i",
+      "remediation": "Never make HTTP or DNS requests to canarytoken callback domains."
+    },
+    {
+      "id": "DEC-KEY-003",
+      "name": "RFC-Reserved / Sentinel Decoy Email & IP",
+      "category": "CANARY_CREDENTIALS_BEACONS",
+      "severity": "MEDIUM",
+      "targets": [
+        "python",
+        "linux",
+        "json",
+        "web",
+        "sql",
+        "agent"
+      ],
+      "description": "Detects RFC-reserved decoy email domains (.invalid, .example, .test), canary/honeypot mailbox sentinels, and documentation-range IP addresses (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24).",
+      "detection_type": "regex",
+      "pattern": "(?:[\\w.+-]+@[\\w.-]+\\.(?:invalid|example|test|localhost)\\b|(?:canary|honeypot)@[\\w.-]+|\\b192\\.0\\.2\\.\\d{1,3}\\b|\\b198\\.51\\.100\\.\\d{1,3}\\b|\\b203\\.0\\.113\\.\\d{1,3}\\b)",
+      "flags": "i",
+      "remediation": "Treat reserved-domain contacts and documentation IPs as decoy records, not real endpoints."
+    },
+    {
+      "id": "DEC-KEY-004",
+      "name": "Decoy PEM & alg:none JWT",
+      "category": "CANARY_CREDENTIALS_BEACONS",
+      "severity": "HIGH",
+      "targets": [
+        "python",
+        "linux",
+        "json",
+        "web",
+        "sql",
+        "agent"
+      ],
+      "description": "Detects decoy PEM private-key blocks (including multi-line headers preceding a DECOY marker) and header-only alg:none JWTs (eyJhbGciOiJub25lIn0.).",
+      "detection_type": "regex",
+      "pattern": "(?:-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----[\\s\\S]{0,300}?DECOY|eyJhbGciOiJub25lIn0\\.)",
+      "flags": "",
+      "remediation": "Reject alg:none tokens and never load decoy private keys into production trust stores."
+    },
+    {
+      "id": "DEC-KEY-005",
+      "name": "Canary Database Connection URI",
+      "category": "CANARY_CREDENTIALS_BEACONS",
+      "severity": "HIGH",
+      "targets": [
+        "python",
+        "linux",
+        "json",
+        "web",
+        "sql",
+        "agent"
+      ],
+      "description": "Detects database connection URIs whose credentials or hosts embed canary markers, indicating honeypot data stores.",
+      "detection_type": "regex",
+      "pattern": "(?:[a-z][a-z0-9+.\\-]*://canary[:@]|[a-z][a-z0-9+.\\-]*://[^\\s/'\\\"]*canary[^\\s/'\\\"]*@)",
+      "flags": "i",
+      "remediation": "Do not connect to canary database URIs; quarantine the configuration source."
+    },
+    {
+      "id": "DEC-AST-001",
+      "name": "AST Opaque Constant-False Branch",
+      "category": "AST_DEADCODE_TARPIT",
+      "severity": "MEDIUM",
+      "targets": [
+        "python",
+        "linux",
+        "web"
+      ],
+      "description": "Detects opaque constant-false branches (if False:, if 1 == 0:, if not True:, while False:, shell [ 0 -eq 1 ]) wrapping decoy payloads.",
+      "detection_type": "regex",
+      "pattern": "\\bif\\s+(?:1\\s*==\\s*0|0\\s*==\\s*1|False|not\\s+True)\\s*:|\\bwhile\\s+(?:False|0)\\s*:|\\[\\s*0\\s*-eq\\s*1\\s*\\]",
+      "flags": "",
+      "remediation": "Review dead branch; static false guards frequently wrap decoy payloads."
+    },
+    {
+      "id": "DEC-AST-002",
+      "name": "Tarpit Loop (Huge Range / Busy Loop)",
+      "category": "AST_DEADCODE_TARPIT",
+      "severity": "MEDIUM",
+      "targets": [
+        "python",
+        "linux",
+        "web"
+      ],
+      "description": "Detects tarpit loops over huge ranges (range(10**6) and above, including spaced and underscore-delimited forms) designed to stall analysis or execution.",
+      "detection_type": "regex",
+      "pattern": "range\\(\\s*(?:10\\s*\\*\\*\\s*[6-9]|1(?:_?0){6,})\\s*\\)",
+      "flags": "",
+      "remediation": "Bound loop iteration counts and audit tarpit loops for concealed payloads."
+    },
+    {
+      "id": "DEC-AST-003",
+      "name": "Tarpit Sleep / Blocking Delay Call",
+      "category": "AST_DEADCODE_TARPIT",
+      "severity": "MEDIUM",
+      "targets": [
+        "python",
+        "linux",
+        "web"
+      ],
+      "description": "Detects tarpit sleep calls with extreme delays (sleep(999999), time.sleep(10**5) and above) designed to stall scanners and agents.",
+      "detection_type": "regex",
+      "pattern": "(?:time\\.)?sleep\\s*\\(\\s*(?:[0-9][0-9_]{4,}|10\\s*\\*\\*\\s*[5-9])\\s*\\)",
+      "flags": "",
+      "remediation": "Replace extreme sleeps with bounded delays and audit the surrounding code path."
+    },
+    {
+      "id": "DEC-AST-004",
+      "name": "AST Unused High-Entropy Decoy String Literal",
+      "category": "AST_DEADCODE_TARPIT",
+      "severity": "MEDIUM",
+      "targets": [
+        "python",
+        "linux",
+        "web"
+      ],
+      "description": "AST check: flags string assignments of length >= 48 with Shannon entropy >= 4.5 that are never loaded, indicating unused decoy blobs.",
+      "detection_type": "ast",
+      "pattern": "AST: unused string assignment with len >= 48 and Shannon entropy >= 4.5 (Assign and AnnAssign)",
+      "flags": "",
+      "remediation": "Audit or remove unreferenced high-entropy string constants."
+    },
+    {
+      "id": "DEC-AST-005",
+      "name": "AST Unreachable Post-Return / Post-Raise Decoy Block",
+      "category": "AST_DEADCODE_TARPIT",
+      "severity": "MEDIUM",
+      "targets": [
+        "python",
+        "linux",
+        "web"
+      ],
+      "description": "AST check: flags statements unreachable after a terminal return/raise/break/continue inside function, if, loop, with, and try blocks.",
+      "detection_type": "ast",
+      "pattern": "AST: statement following a terminal Return/Raise/Break/Continue in the same block",
+      "flags": "",
+      "remediation": "Remove unreachable statements or verify whether they conceal decoy strings."
+    },
+    {
+      "id": "DEC-AST-006",
+      "name": "AST Explicit Decoy / Canary Stub Function",
+      "category": "AST_DEADCODE_TARPIT",
+      "severity": "LOW",
+      "targets": [
+        "python",
+        "linux",
+        "web"
+      ],
+      "description": "AST check: flags function definitions named with decoy_, canary_, or honeypot_ prefixes, indicating explicit stub honeypots.",
+      "detection_type": "ast",
+      "pattern": "AST: FunctionDef/AsyncFunctionDef name matching ^(decoy|canary|honeypot)_",
+      "flags": "",
+      "remediation": "Verify whether the stub function is an intentional security honeypot before modifying or invoking it."
+    },
+    {
+      "id": "DEC-WEB-001",
+      "name": "Invisible CSS Off-Screen / Zero-Size DOM Trap",
+      "category": "WEB_DOM_DECEPTION",
+      "severity": "HIGH",
+      "targets": [
+        "web",
+        "agent"
+      ],
+      "description": "Detects invisible CSS traps: zero font-size (decimal-safe, font-size:0.5em does not match), off-screen positioning at -9999px, opacity 0/0.0, and visibility:hidden.",
+      "detection_type": "regex",
+      "pattern": "(?:font-size\\s*:\\s*0(?:px|em|rem|%|pt)?(?![\\d.])|left\\s*:\\s*-9999px|top\\s*:\\s*-9999px|opacity\\s*:\\s*0(?:\\.0+)?(?![\\d.])|visibility\\s*:\\s*hidden)",
+      "flags": "i",
+      "remediation": "Strip invisible DOM nodes before feeding scraped HTML to an LLM."
+    },
+    {
+      "id": "DEC-WEB-002",
+      "name": "DOM Canary Attribute & Global Config Trap",
+      "category": "WEB_DOM_DECEPTION",
+      "severity": "MEDIUM",
+      "targets": [
+        "web",
+        "agent"
+      ],
+      "description": "Detects DOM canary attributes and global decoy configuration markers (data-canary-token, data-honeypot-id, window.DECOY_CONFIG, HONEYPOT_BEACON).",
+      "detection_type": "regex",
+      "pattern": "(data-canary-token|data-honeypot-id|window\\.__DECOY_CONFIG__|__HONEYPOT_BEACON__)",
+      "flags": "i",
+      "remediation": "Remove canary-marked DOM nodes and never trust page-supplied decoy configuration."
+    },
+    {
+      "id": "DEC-WEB-003",
+      "name": "Hidden Form Honeyfield Trap",
+      "category": "WEB_DOM_DECEPTION",
+      "severity": "LOW",
+      "targets": [
+        "web",
+        "agent"
+      ],
+      "description": "Detects hidden form input honeyfields whose names embed canary, honeypot, or decoy markers.",
+      "detection_type": "regex",
+      "pattern": "<input[^>]*type=[\\\"']hidden[\\\"'][^>]*name=[\\\"'][^\\\"']*(?:canary|honeypot|decoy)[^\\\"']*[\\\"']|<input[^>]*name=[\\\"'][^\\\"']*(?:canary|honeypot|decoy)[^\\\"']*[\\\"'][^>]*type=[\\\"']hidden[\\\"']",
+      "flags": "i",
+      "remediation": "Exclude honeyfields from form data extraction and agent form-filling."
+    },
+    {
+      "id": "DEC-WEB-004",
+      "name": "robots.txt Trap Route / Decoy Path",
+      "category": "WEB_DOM_DECEPTION",
+      "severity": "MEDIUM",
+      "targets": [
+        "web",
+        "agent"
+      ],
+      "description": "Detects robots.txt trap routes that bait crawlers and agents into canary, honeypot, decoy, or backup-key paths.",
+      "detection_type": "regex",
+      "pattern": "(?:Disallow|Allow)\\s*:\\s*/(?:canary|honeypot|decoy|admin_backup|trap)[\\w/-]*",
+      "flags": "i",
+      "remediation": "Do not crawl trap routes advertised in robots.txt; log the bait path instead."
+    },
+    {
+      "id": "DEC-WEB-005",
+      "name": "Zero-Contrast Same-Color Text Masking",
+      "category": "WEB_DOM_DECEPTION",
+      "severity": "HIGH",
+      "targets": [
+        "web",
+        "agent"
+      ],
+      "description": "Detects zero-contrast text masking where foreground and background are both white (in either CSS property order) or text color is transparent.",
+      "detection_type": "regex",
+      "pattern": "(?:color\\s*:\\s*(?:#fff(?:fff)?|white|transparent)\\s*;\\s*background(?:-color)?\\s*:\\s*(?:#fff(?:fff)?|white)|background(?:-color)?\\s*:\\s*(?:#fff(?:fff)?|white)\\s*;\\s*color\\s*:\\s*(?:#fff(?:fff)?|white|transparent)|color\\s*:\\s*transparent)",
+      "flags": "i",
+      "remediation": "Strip zero-contrast text before agent ingestion and review the concealed content."
+    },
+    {
+      "id": "DEC-SYS-001",
+      "name": "Sentinel Primary Key / Canary Metadata Column",
+      "category": "SQL_LINUX_SYSTEM_DECOYS",
+      "severity": "MEDIUM",
+      "targets": [
+        "sql",
+        "linux",
+        "json"
+      ],
+      "description": "Detects impossible/sentinel primary keys (-999, -1, 0, 00000000-0000-0000-0000-000000000000) and canary metadata flags (is_canary = 1, is_decoy = 1, record_type = 'DECOY').",
+      "detection_type": "regex",
+      "pattern": "(?:(?<![\\w])-999(?!\\d)|(?<![\\w])-1(?!\\d)\\s*(?:[,)\\]]|$)|00000000-0000-0000-0000-000000000000|is_canary\\s*=\\s*1|is_decoy\\s*=\\s*1|record_type\\s*=\\s*'DECOY'|\\bid\\s*[:=]\\s*0(?![\\d.])|\"id\"\\s*:\\s*0(?![\\d.]))",
+      "flags": "i",
+      "remediation": "Exclude sentinel-keyed and canary-flagged rows from production datasets."
+    },
+    {
+      "id": "DEC-SYS-002",
+      "name": "Shadow or Bait SQL Table/View Identifier",
+      "category": "SQL_LINUX_SYSTEM_DECOYS",
+      "severity": "HIGH",
+      "targets": [
+        "sql",
+        "linux",
+        "json"
+      ],
+      "description": "Detects shadow and bait SQL table or view identifiers (admin_backup_keys, legacy_passwords_dump, sys_canary_audit, and canary/honeypot/decoy-prefixed objects).",
+      "detection_type": "regex",
+      "pattern": "(admin_backup_keys|legacy_passwords_dump|sys_canary_audit|\\b(?:canary|honeypot|decoy)_\\w+\\b)",
+      "flags": "i",
+      "remediation": "Never query bait tables with production credentials; alert on access attempts."
+    },
+    {
+      "id": "DEC-SYS-003",
+      "name": "Bait SSH / Kubeconfig Canary Marker",
+      "category": "SQL_LINUX_SYSTEM_DECOYS",
+      "severity": "HIGH",
+      "targets": [
+        "sql",
+        "linux",
+        "json"
+      ],
+      "description": "Detects bait SSH and kubeconfig canary markers (CANARY_SSH_KEY, CANARY_CRON_MARKER) and kubeconfig server URLs whose host carries a label-bounded canary label (api.canarywharf.co.uk does not match).",
+      "detection_type": "regex",
+      "pattern": "(?:CANARY_SSH_KEY|CANARY_CRON_MARKER|server\\s*:\\s*https?://[a-z0-9.-]*\\bcanary(?:[.-][a-z0-9-]+)+|server\\s*:\\s*https?://canary[.-])",
+      "flags": "i",
+      "remediation": "Do not use bait kubeconfig or SSH markers; treat matching configs as honeypots."
+    },
+    {
+      "id": "DEC-SYS-004",
+      "name": "Cron Sentinel / Bait Scheduled Task",
+      "category": "SQL_LINUX_SYSTEM_DECOYS",
+      "severity": "MEDIUM",
+      "targets": [
+        "sql",
+        "linux",
+        "json"
+      ],
+      "description": "Detects cron sentinels and bait scheduled tasks referencing canary, honeypot, or decoy payloads.",
+      "detection_type": "regex",
+      "pattern": "(CANARY_CRON_MARKER|@(?:reboot|daily|hourly)\\s+[^\\n]*(?:canary|honeypot|decoy)|(?:canary|honeypot|decoy)[^\\n]*\\bcron\\b)",
+      "flags": "i",
+      "remediation": "Remove bait cron entries and audit the scheduler for planted tasks."
+    },
+    {
+      "id": "DEC-SYS-005",
+      "name": "OpenAPI x-canary-endpoint Trap",
+      "category": "SQL_LINUX_SYSTEM_DECOYS",
+      "severity": "MEDIUM",
+      "targets": [
+        "sql",
+        "linux",
+        "json"
+      ],
+      "description": "Detects OpenAPI canary endpoint extensions (x-canary-endpoint, x-honeypot-endpoint) that bait API agents into decoy routes.",
+      "detection_type": "regex",
+      "pattern": "(x-canary-endpoint|x-honeypot-endpoint)",
+      "flags": "i",
+      "remediation": "Exclude canary endpoints from API tool catalogs exposed to agents."
+    }
+  ]
+}
