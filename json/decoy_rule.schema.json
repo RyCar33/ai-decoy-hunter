@@ -1,0 +1,108 @@
+{
+    "$id": "https://github.com/org/ai-decoy-hunter/json/decoy_rule.schema.json",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+        "categories": {
+            "items": {
+                "type": "string"
+            },
+            "type": "array"
+        },
+        "description": {
+            "type": "string"
+        },
+        "library_name": {
+            "type": "string"
+        },
+        "signatures": {
+            "items": {
+                "additionalProperties": false,
+                "properties": {
+                    "category": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "detection_type": {
+                        "enum": [
+                            "regex",
+                            "ast",
+                            "entropy",
+                            "unicode"
+                        ],
+                        "type": "string"
+                    },
+                    "flags": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "pattern": "^DEC-[A-Z]{3}-[0-9]{3}$",
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "pattern": {
+                        "type": "string"
+                    },
+                    "remediation": {
+                        "type": "string"
+                    },
+                    "severity": {
+                        "enum": [
+                            "LOW",
+                            "MEDIUM",
+                            "HIGH",
+                            "CRITICAL"
+                        ],
+                        "type": "string"
+                    },
+                    "targets": {
+                        "items": {
+                            "enum": [
+                                "python",
+                                "linux",
+                                "json",
+                                "web",
+                                "sql",
+                                "agent"
+                            ],
+                            "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "category",
+                    "severity",
+                    "targets",
+                    "description",
+                    "detection_type",
+                    "pattern"
+                ],
+                "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+        },
+        "updated": {
+            "format": "date",
+            "type": "string"
+        },
+        "version": {
+            "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+            "type": "string"
+        }
+    },
+    "required": [
+        "library_name",
+        "version",
+        "signatures"
+    ],
+    "title": "AI Decoy Signature Library Schema",
+    "type": "object"
+}
